@@ -95,7 +95,26 @@ def after_extract(state:State):
 def after_review(state:State):
     return 'draft_complaint' if state['feedback'] else END
 
+###### Building the graph ##############
 
+def Build_graph():
+    g=StateGraph(State)
+    g.add_node('classify_scam',classify_scam)
+    g.add_node('extract',extract_text)
+    g.add_node('ask_user',ask_user)
+    g.add_node('urgent_steps',urgent_steps)
+    g.add_node('draft_complaint',draft_complaint)
+    g.add_node('review',review)
 
-
+    ## Adding the edges
+    g.add_edge(START,'classify_scams')
+    g.add_edge('classify_scams','extract_text')
+    g.add_conditional_edges(
+        'extract_text',after_extract,['ask_user','urgent_steps']
+    )
+    g.add_node('ask_user','urgent_steps')
+    g.add_node('urgent_steps','draft_complaint')
+    g.add_node('draft_complaint','review')
+    g.add_conditional_edges('review',after_review,['draft_complaint',END])
+    return g.compile(checkpointer=InMemorySaver())
 
