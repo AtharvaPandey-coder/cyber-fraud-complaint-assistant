@@ -88,6 +88,13 @@ def review(state:State):
     return {'feedback':answer}
 
 
+######### CONDITIONS ##############
+def after_extract(state:State):
+    return 'ask_user' if "" in state['details'].values() else 'urgent_steps'
+
+def after_review(state:State):
+    return 'draft_complaint' if state['feedback'] else END
+
 
 
 
