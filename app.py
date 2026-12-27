@@ -23,6 +23,22 @@ class State(TypedDict,total=False):
     feedback:str
     final:str
 
+STEPS = {
+    "UPI": "Report it to your bank and UPI app and ask them to block further payments.",
+    "Phishing": "Change your passwords and ask your bank to block affected cards.",
+    "Fake job": "Stop paying, and save all chats and offer letters.",
+    "Investment": "Send no more money, even if they promise a refund.",
+    "Other": "Stop contact with the scammer and inform your bank.",
+}
+
+def classify_scam(state:State):
+    prompt=f"""
+Classify this scam type {state['story']} into one of the following categories {STEPS} \n
+also Note one thing that Dont invent anything.
+"""
+    result=llm.invoke(prompt).text.strip()
+    return {'scam_type':result if result else "Other"}
+
 
 
 
