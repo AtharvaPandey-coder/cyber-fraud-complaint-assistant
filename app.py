@@ -6,7 +6,7 @@ import os
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.types import Command,interrupt
 from langgraph.checkpoint.memory import InMemorySaver
-from pydantic import BaseModel
+from pydantic import BaseModel,Field
 from typing import TypedDict
 
 load_dotenv()
@@ -38,6 +38,26 @@ also Note one thing that Dont invent anything.
 """
     result=llm.invoke(prompt).text.strip()
     return {'scam_type':result if result else "Other"}
+
+
+## For gettting the Structured Output 
+class Details(BaseModel):
+    amout:str=Field(description='The amount that the user lost with currency. \n  Do not invent anything or writre from your owm. \n Retruns empty string if not mentioned')
+    date:str=Field(description="When it happened, as the user wrote it. Empty string if not given")
+    transcation_id:str=Field(description="UPI reference or transaction number. Empty string if not given")
+    bank_or_app:str= Field(description="Victim's bank or payment app. Empty string if not given")
+    scammer_contact:str= Field(description="Scammer's phone, UPI ID, email or link. Empty string if not given")
+
+
+
+structured_model=llm.with_structured_output(Details)
+
+def extract_text(state:State):
+    result=structured_model.invoke(
+        f"extract only text written there .do not invent anything. \n if something is missing return empty string {state['story']}"
+
+    )
+    return {'details':result.model_dump()}
 
 
 
