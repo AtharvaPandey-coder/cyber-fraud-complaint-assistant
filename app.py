@@ -83,6 +83,11 @@ Details: {state['details']}"""
     return {'draft':llm.invoke(prompt).text}
 
 
+def review(state:State):
+    answer=interrupt({'type':'review','draft':state['drafit']})
+    return {'feedback':answer}
+
+
 
 
 
