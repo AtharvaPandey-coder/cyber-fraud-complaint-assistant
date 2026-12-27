@@ -59,9 +59,28 @@ def extract_text(state:State):
     )
     return {'details':result.model_dump()}
 
+def ask_user(state:State):
+    missing={k for k,v in state["details"].items() if not v}
+    answer=interrupt({'type':'missing','fields':missing})
+    return {'details':{**state["details"], **answer}}
 
 
+def urgent_steps(state:State):
+    return {'steps':'Call 1930 now and report at cybercrime.gov.in. '
+             + STEPS[state["scam_type"]] + " Keep screenshots as proof."}
 
+
+def draft_complaint(state:State):
+    prompt = f"""Write a short, formal cyber crime complaint.
+Use only these facts, invent nothing.
+Put [Your name] and [Your phone] as placeholders.
+Type: {state['scam_type']}
+Story: {state['story']}
+Details: {state['details']}"""
+
+    if state.get('feedback'):
+        prompt += f"\nOld draft: {state['draft']}\nChange this: {state['feedback']}"
+    return {'draft':llm.invoke(prompt).text}
 
 
 
