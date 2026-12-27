@@ -19,7 +19,7 @@ class State(TypedDict,total=False):
     scam_type:str
     details:str
     steps:str
-    drafit:str
+    drafi:str
     feedback:str
     final:str
 
@@ -37,12 +37,12 @@ Classify this scam type {state['story']} into one of the following categories {S
 also Note one thing that Dont invent anything.
 """
     result=llm.invoke(prompt).text.strip()
-    return {'scam_type':result if result else "Other"}
+    return {'scam_type':result if result in STEPS else "Other"}
 
 
 ## For gettting the Structured Output 
 class Details(BaseModel):
-    amout:str=Field(description='The amount that the user lost with currency. \n  Do not invent anything or writre from your owm. \n Retruns empty string if not mentioned')
+    amount:str=Field(description='The amount that the user lost with currency. \n  Do not invent anything or writre from your owm. \n Retruns empty string if not mentioned')
     date:str=Field(description="When it happened, as the user wrote it. Empty string if not given")
     transcation_id:str=Field(description="UPI reference or transaction number. Empty string if not given")
     bank_or_app:str= Field(description="Victim's bank or payment app. Empty string if not given")
@@ -60,7 +60,7 @@ def extract_text(state:State):
     return {'details':result.model_dump()}
 
 def ask_user(state:State):
-    missing={k for k,v in state["details"].items() if not v}
+    missing=[k for k,v in state["details"].items() if not v]
     answer=interrupt({'type':'missing','fields':missing})
     return {'details':{**state["details"], **answer}}
 
@@ -84,7 +84,7 @@ Details: {state['details']}"""
 
 
 def review(state:State):
-    answer=interrupt({'type':'review','draft':state['drafit']})
+    answer=interrupt({'type':'review','draft':state['draft']})
     return {'feedback':answer}
 
 
@@ -108,13 +108,13 @@ def Build_graph():
 
     ## Adding the edges
     g.add_edge(START,'classify_scams')
-    g.add_edge('classify_scams','extract_text')
+    g.add_edge('classify_scam','extract')
     g.add_conditional_edges(
         'extract_text',after_extract,['ask_user','urgent_steps']
     )
-    g.add_node('ask_user','urgent_steps')
-    g.add_node('urgent_steps','draft_complaint')
-    g.add_node('draft_complaint','review')
+    g.add_edge('ask_user','urgent_steps')
+    g.add_edge('urgent_steps','draft_complaint')
+    g.add_edge('draft_complaint','review')
     g.add_conditional_edges('review',after_review,['draft_complaint',END])
     return g.compile(checkpointer=InMemorySaver())
 
