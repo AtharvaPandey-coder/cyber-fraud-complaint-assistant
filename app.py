@@ -107,10 +107,10 @@ def Build_graph():
     g.add_node('review',review)
 
     ## Adding the edges
-    g.add_edge(START,'classify_scams')
+    g.add_edge(START,'classify_scam')
     g.add_edge('classify_scam','extract')
     g.add_conditional_edges(
-        'extract_text',after_extract,['ask_user','urgent_steps']
+        'extract',after_extract,['ask_user','urgent_steps']
     )
     g.add_edge('ask_user','urgent_steps')
     g.add_edge('urgent_steps','draft_complaint')
